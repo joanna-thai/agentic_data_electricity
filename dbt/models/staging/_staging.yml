@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: stg_dispatch_price
+    description: One settlement price per region per 5-minute interval (pricing run only).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [interval_end, region_id]
+    columns:
+      - name: interval_end
+        description: AEMO SETTLEMENTDATE. Interval-ENDING, NEM time (UTC+10 all year).
+        data_tests: [not_null, on_five_minute_boundary]
+      - name: region_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [NSW1, QLD1, VIC1, SA1, TAS1]
+      - name: price_per_mwh
+        description: Regional reference price, $/MWh.
+        data_tests: [not_null]
+
+  - name: stg_region_sum
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [interval_end, region_id]
+
+  - name: stg_market_notices
+    columns:
+      - name: notice_id
+        data_tests: [unique, not_null]
+      - name: body
+        description: Decoded from base64 in the archive.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

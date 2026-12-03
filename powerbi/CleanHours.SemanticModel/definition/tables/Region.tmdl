@@ -1,0 +1,26 @@
+/// NEM regions.
+table Region
+	lineageTag: 2974a743-4c20-52ca-be37-0d76e3669e3b
+
+	column region_id
+		dataType: string
+		lineageTag: 5b89d1b5-f9e2-5b2c-8e67-91074614846b
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column state
+		dataType: string
+		lineageTag: a4b24b37-f941-5aa8-a7c4-6124adb424cb
+		summarizeBy: none
+		sourceColumn: state
+
+	column state_name
+		dataType: string
+		lineageTag: 2d3594a7-550c-5ef2-a5d2-c84e33f6cf6d
+		summarizeBy: none
+		sourceColumn: state_name
+
+	partition Region = m
+		mode: import
+		source =
+				#table(type table [region_id = text, state = text, state_name = text], {{"NSW1", "NSW", "New South Wales"}, {"QLD1", "QLD", "Queensland"}, {"VIC1", "VIC", "Victoria"}, {"SA1", "SA", "South Australia"}, {"TAS1", "TAS", "Tasmania"}})

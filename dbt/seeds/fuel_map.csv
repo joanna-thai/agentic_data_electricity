@@ -1,0 +1,20 @@
+co2e_energy_source,fuel_group,is_renewable,default_factor_t_per_mwh
+Black coal,coal_black,false,0.90
+Brown coal,coal_brown,false,1.20
+Natural Gas (Pipeline),gas,false,0.55
+Coal seam methane,gas,false,0.55
+Coal Seam Methane,gas,false,0.55
+Coal mine waste gas,gas,false,0.60
+Ethane,gas,false,0.60
+Diesel oil,liquid,false,0.90
+Kerosene - non aviation,liquid,false,0.90
+Hydro,hydro,true,0.0
+Wind,wind,true,0.0
+Solar,solar,true,0.0
+Battery Storage,battery,false,0.0
+Landfill biogas methane,bioenergy,true,0.0
+Biomass and industrial materials,bioenergy,true,0.0
+Bagasse,bioenergy,true,0.0
+Other Biofuels,bioenergy,true,0.0
+Primary solid biomass fuels,bioenergy,true,0.0
+Other solid fossil fuels,other,false,0.90

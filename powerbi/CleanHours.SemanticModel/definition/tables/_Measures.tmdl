@@ -1,0 +1,80 @@
+/// All measures live here.
+table _Measures
+	lineageTag: cdcfcb76-1b04-5d9a-8507-4d8937eb4423
+
+	/// Time-weighted average wholesale price (mean of daily means; every day has 288 intervals).
+	measure 'Avg Price ($/MWh)' = AVERAGE ( RegionDaily[avg_price_per_mwh] )
+		formatString: \$#,0.00
+		lineageTag: bee46d60-ecf4-52c0-878f-3a2c02d5426b
+
+	/// Energy-weighted grid-scale carbon intensity. Excludes rooftop PV and imports.
+	measure 'Carbon Intensity (kg/MWh)' = DIVIDE ( SUMX ( RegionDaily, RegionDaily[carbon_intensity_kg_per_mwh] * RegionDaily[generation_gwh] ), SUM ( RegionDaily[generation_gwh] ) )
+		formatString: #,0
+		lineageTag: 69792d95-dcab-5014-aece-40142326b8d7
+
+	/// Energy-weighted renewable share of grid-scale generation.
+	measure 'Renewable Share' = DIVIDE ( SUMX ( RegionDaily, RegionDaily[renewable_share] * RegionDaily[generation_gwh] ), SUM ( RegionDaily[generation_gwh] ) )
+		formatString: 0.0%
+		lineageTag: 3fd9b9ff-2b0e-586c-b617-fe21039f0f43
+
+	/// Share of 5-minute intervals with a price below zero.
+	measure 'Negative Price Share' = AVERAGE ( RegionDaily[share_negative_price] )
+		formatString: 0.0%
+		lineageTag: 55086aa0-b4e0-5ca7-9e66-c667867f6904
+
+	/// Average price for the selected state, month and hour cells.
+	measure 'Heatmap Avg Price' = AVERAGE ( Heatmap[avg_price_per_mwh] )
+		formatString: \$#,0
+		lineageTag: 38b5b740-c4ec-5af5-9d35-6bf29d6e0633
+
+	/// Carbon intensity for the selected cells (cells are already energy-weighted).
+	measure 'Heatmap Carbon' = AVERAGE ( Heatmap[carbon_intensity_kg_per_mwh] )
+		formatString: #,0
+		lineageTag: bafe0c9a-9232-53d2-bf60-accf00875b58
+
+	/// Wholesale arbitrage per year for the selected strategy. Not a retail bill saving.
+	measure 'Battery $ per Year' = AVERAGE ( BatteryBacktest[revenue_aud] )
+		formatString: \$#,0
+		lineageTag: ca257e20-8371-5ff1-8294-e9c2609315b7
+
+	/// Upper bound: LP with perfect knowledge of prices.
+	measure 'Battery $ Perfect Foresight' = CALCULATE ( [Battery $ per Year], BatteryBacktest[strategy] = "lp_perfect" )
+		formatString: \$#,0
+		lineageTag: 644fddca-184c-59dc-ad6f-45c343a2a339
+
+	/// Rule: charge 10:00-15:00, discharge 17:00-22:00 local.
+	measure 'Battery $ Solar Soak' = CALCULATE ( [Battery $ per Year], BatteryBacktest[strategy] = "solar_soak" )
+		formatString: \$#,0
+		lineageTag: d90c874d-00c8-5645-b5ee-fa8ee2ad37dc
+
+	/// Rule: charge from midnight, discharge 17:00-21:00 local.
+	measure 'Battery $ Night Rule' = CALCULATE ( [Battery $ per Year], BatteryBacktest[strategy] = "night_rule" )
+		formatString: \$#,0
+		lineageTag: 3065629d-a1cb-5024-aa00-404b3dcf7777
+
+	/// Mean absolute error, $/MWh.
+	measure 'Forecast MAE' = AVERAGE ( ForecastMetrics[mae] )
+		formatString: \$#,0.00
+		lineageTag: fca036e1-05de-5ab8-9743-973412eba38b
+
+	/// MAE improvement of the GBM over same-hour-yesterday.
+	measure 'Forecast Gain vs Naive' = CALCULATE ( AVERAGE ( ForecastMetrics[improvement_vs_naive_24_pct] ), ForecastMetrics[model] = "gbm", ForecastMetrics[region_id] = "ALL" ) / 100
+		formatString: 0.0%
+		lineageTag: 4c073e23-76db-5227-b620-5a9145c28ab0
+
+	/// Number of classified price events.
+	measure 'Spike Events' = COUNTROWS ( SpikeExplanations )
+		formatString: #,0
+		lineageTag: a887f863-b314-5e70-9395-6be5f66a60c1
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Placeholder = text], {})
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: adc76993-a1cb-5c58-9f8d-078a117118aa
+		summarizeBy: none
+		sourceColumn: Placeholder

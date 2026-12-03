@@ -1,0 +1,27 @@
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Data lake and warehouse: rebuilt by `bench ingest` + `bench build`
+data/raw/
+data/_downloads/
+data/warehouse.duckdb
+data/warehouse.duckdb.wal
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+logs/
+
+# Power BI local state
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+
+# OS / editors
+.DS_Store
+.env
+.claude/settings.local.json

@@ -1,0 +1,17 @@
+model Model
+	culture: en-AU
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+
+ref table Region
+ref table Date
+ref table _Measures
+ref table RegionDaily
+ref table Heatmap
+ref table CleanHoursIndex
+ref table ChargingWindows
+ref table BatteryBacktest
+ref table EvBacktest
+ref table ForecastMetrics
+ref table SpikeExplanations
+ref table FuelMix

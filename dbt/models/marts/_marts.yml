@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: fct_region_interval
+    description: >
+      One row per region per 5-minute dispatch interval: price, demand, grid-scale generation
+      by fuel, emissions and carbon intensity, with NEM-time and local-time keys.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [interval_end, region_id]
+    columns:
+      - name: carbon_intensity_kg_per_mwh
+        description: >
+          kg CO2e per MWh of grid-scale generation inside the region (excludes rooftop PV and
+          imports). Energy-weight it when averaging: sum(emissions) / sum(generation).
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+                max_value: 1400
+      - name: local_hour
+        description: Hour of the interval START on the state's own clock (with daylight saving).
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: season
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Summer, Autumn, Winter, Spring]
+
+  - name: fct_region_hourly
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region_id, hour_start_nem]
+
+  - name: fct_clean_hours_heatmap
+    description: Average price and carbon intensity by state, financial year, month and local hour.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region_id, fy, local_month, local_hour]
+
+  - name: fct_clean_hours_index
+    description: The published Clean Hours index for the index financial year.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region_id, season, local_hour]
+    columns:
+      - name: clean_hours_score
+        description: 0.5 x price percentile + 0.5 x carbon percentile within state-season. 0 is best.
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: fct_charging_windows
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [region_id, season, objective]
+
+  - name: fct_price_events
+    description: Contiguous high-price events per region (gaps-and-islands).
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]

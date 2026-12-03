@@ -1,0 +1,14 @@
+duid,fuel_group,is_renewable,co2e_factor_t_per_mwh,exclude_from_supply,reason
+PORTWF,wind,true,0.0,false,Portland wind farm: GENUNITS energy source blank
+SHOAL1,hydro,true,0.0,false,Shoalhaven pumped hydro: GENUNITS energy source blank
+WKIEWA1,hydro,true,0.0,false,West Kiewa hydro: GENUNITS energy source blank
+WKIEWA2,hydro,true,0.0,false,West Kiewa hydro: GENUNITS energy source blank
+PIONEER,bioenergy,true,0.0,false,Pioneer sugar mill (bagasse): GENUNITS energy source blank
+TULLYSM1,bioenergy,true,0.0,false,Tully sugar mill (bagasse): GENUNITS energy source blank
+BLNKVIC,interconnector,false,,true,Basslink registered as a DUID; it is an interconnector so counting it double-counts imports
+BLNKTAS,interconnector,false,,true,Basslink registered as a DUID; it is an interconnector so counting it double-counts imports
+DG_NSW1,dummy,false,,true,AEMO dummy generator (zero output)
+DG_QLD1,dummy,false,,true,AEMO dummy generator (zero output)
+DG_VIC1,dummy,false,,true,AEMO dummy generator (zero output)
+DG_SA1,dummy,false,,true,AEMO dummy generator (zero output)
+DG_TAS1,dummy,false,,true,AEMO dummy generator (zero output)

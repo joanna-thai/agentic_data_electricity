@@ -1,0 +1,11 @@
+clean_hours:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('CLEANHOURS_DATA_DIR', 'data') }}/warehouse.duckdb"
+      threads: 4
+      extensions: [icu]
+      settings:
+        TimeZone: UTC
+        memory_limit: "8GB"

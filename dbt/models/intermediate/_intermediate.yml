@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_duid_month
+    description: >
+      DUID dimension, one row per month, built from that month's registration snapshot so
+      fuel, region and emission factor follow units as they are added, retired or changed.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [month, duid]
+    columns:
+      - name: co2e_factor_t_per_mwh
+        description: Tonnes CO2e per MWh generated (AEMO CDEII / ISP factor), imputed by fuel if blank.
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+                max_value: 2.0
+      - name: fuel_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [coal_black, coal_brown, gas, liquid, hydro, wind, solar, battery,
+                         bioenergy, other, interconnector, dummy, unknown]
+
+  - name: int_region_generation_5min
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [interval_end, region_id, fuel_group, is_renewable]

@@ -1,0 +1,28 @@
+version: 2
+
+# The Parquet lake written by `bench ingest`. dbt-duckdb reads it in place; `month` comes
+# from the hive partition folder, so filters on it prune whole files.
+sources:
+  - name: nemweb
+    description: AEMO NEMWEB MMSDM monthly archive, converted to month-partitioned Parquet.
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var("CLEANHOURS_DATA_DIR", "data") }}/raw/{name}/month=*/*.parquet',
+        hive_partitioning = true, union_by_name = true)
+    tables:
+      - name: dispatchprice
+        description: 5-minute regional energy prices (DISPATCH.PRICE). Interval-ending timestamps, NEM time.
+      - name: dispatchregionsum
+        description: 5-minute regional demand and supply summary (DISPATCH.REGIONSUM).
+      - name: dispatch_unit_scada
+        description: 5-minute SCADA output (MW) for every dispatchable unit (DUID).
+      - name: genunits
+        description: Generating sets, with CO2e emission factor and energy source. One snapshot per month.
+      - name: dualloc
+        description: DUID to GENSETID mapping, versioned by effective date. One snapshot per month.
+      - name: dudetailsummary
+        description: DUID region, dispatch type and validity dates. One snapshot per month.
+      - name: market_price_thresholds
+        description: Market price cap (VOLL), floor and administered price threshold by effective date.
+      - name: marketnoticedata
+        description: AEMO market notices. Only published in the archive up to 2024-07; REASON is base64.

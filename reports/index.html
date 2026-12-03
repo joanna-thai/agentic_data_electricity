@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Hours</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #191919; background: #f9f9f9; margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 26px; margin: 8px 0 4px; } p.lede { color: #666666; margin-top: 0; }
+  .card { background: #fff; border: 1px solid rgba(11,11,11,0.10); border-radius: 10px;
+          padding: 12px 16px; margin: 16px 0; overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e7e7e7; vertical-align: top; }
+  th { color: #666666; font-weight: 600; } td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: #1b64be; } nav a { margin-right: 14px; }
+  .note { color: #666666; font-size: 13px; }
+</style></head><body><main>
+<nav><a href="index.html">Overview</a><a href="clean_hours.html">Clean Hours</a>
+<a href="battery.html">Battery &amp; EV</a><a href="forecast.html">Forecast</a>
+<a href="spikes.html">Spikes</a></nav>
+<h1>Clean Hours</h1>
+<p class='lede'>When is Australia's grid cheapest and cleanest, and what is that worth to a household?
+Four financial years (FY2023-FY2026) of 5-minute AEMO data for NSW, QLD, VIC, SA and TAS.</p>
+<div class='card'><h3>When should I charge my EV in SA? (FY2026, best blend of cheap and clean)</h3><ul><li>Autumn: 10:00-13:00</li><li>Spring: 12:00-15:00</li><li>Summer: 11:00-14:00</li><li>Winter: 11:00-14:00</li></ul></div>
+<div class='card'><h3>13.5 kWh home battery, wholesale arbitrage, FY2026 ($ a year)</h3>
+<table><thead><tr><th>State</th><th>LP, perfect foresight</th><th>LP, forecast</th><th>Rule: midday charge</th><th>Rule: night charge</th></tr></thead><tbody><tr><td>NSW</td><td class='num'>$872</td><td class='num'>$496</td><td class='num'>$410</td><td class='num'>$145</td></tr><tr><td>QLD</td><td class='num'>$663</td><td class='num'>$530</td><td class='num'>$530</td><td class='num'>$175</td></tr><tr><td>VIC</td><td class='num'>$640</td><td class='num'>$434</td><td class='num'>$347</td><td class='num'>$108</td></tr><tr><td>SA</td><td class='num'>$1,519</td><td class='num'>$803</td><td class='num'>$538</td><td class='num'>$168</td></tr><tr><td>TAS</td><td class='num'>$329</td><td class='num'>$93</td><td class='num'>$108</td><td class='num'>$67</td></tr></tbody></table></div>
+<div class='card'><h3>Forecast</h3><p>The next-day model's MAE is $34.2/MWh, 23.7% better than "same hour yesterday".</p></div>
+
+</main></body></html>

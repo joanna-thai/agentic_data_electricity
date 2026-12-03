@@ -1,0 +1,30 @@
+name: clean_hours
+version: "0.1.0"
+config-version: 2
+profile: clean_hours
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  spike_threshold: 1000        # $/MWh: an interval at or above this can start a price event
+  spike_merge_gap_minutes: 30  # spike intervals closer than this in one region join one event
+  spike_excess_floor: 300      # severity counts $/MWh above this level
+  index_fy: 2026               # financial year the published Clean Hours index describes
+
+models:
+  clean_hours:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
+
+seeds:
+  clean_hours:
+    +column_types: {}

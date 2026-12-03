@@ -1,0 +1,55 @@
+/// Next-day forecast MAE vs naive baselines, FY2026.
+table ForecastMetrics
+	lineageTag: 7a1dafba-5835-554a-b6a4-ca407230862f
+
+	column region_id
+		dataType: string
+		lineageTag: fdf8c332-5cd1-5756-a4d2-451f96b24f49
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column model
+		dataType: string
+		lineageTag: ec53854f-9deb-5fe2-a98f-27ecd626684c
+		summarizeBy: none
+		sourceColumn: model
+
+	column n_hours
+		dataType: int64
+		lineageTag: c3d39dfa-d6aa-5a21-8732-e92f8e06b177
+		summarizeBy: sum
+		sourceColumn: n_hours
+
+	column mae
+		dataType: double
+		lineageTag: b7af4497-8731-504c-8d4d-e7d564ea7bd3
+		summarizeBy: sum
+		sourceColumn: mae
+
+	column mae_below_300
+		dataType: double
+		lineageTag: 8fef6c18-be88-56a9-9b5a-4a2d00bc9a63
+		summarizeBy: sum
+		sourceColumn: mae_below_300
+
+	column improvement_vs_naive_24_pct
+		dataType: double
+		lineageTag: 96608d3f-de58-53f6-ad52-a0f2c9d13391
+		summarizeBy: sum
+		sourceColumn: improvement_vs_naive_24_pct
+
+	column improvement_vs_naive_24_below_300_pct
+		dataType: double
+		lineageTag: e2a112c6-77db-5550-96e5-1202f0c7d757
+		summarizeBy: sum
+		sourceColumn: improvement_vs_naive_24_below_300_pct
+
+	partition ForecastMetrics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "forecast_metrics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"region_id", type text}, {"model", type text}, {"n_hours", Int64.Type}, {"mae", type number}, {"mae_below_300", type number}, {"improvement_vs_naive_24_pct", type number}, {"improvement_vs_naive_24_below_300_pct", type number}}, "en-US")
+				in
+				    Typed

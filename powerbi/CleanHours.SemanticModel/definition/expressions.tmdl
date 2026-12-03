@@ -1,0 +1,3 @@
+/// Absolute path to this repo's outputs folder, with a trailing slash.
+expression OutputsFolder = "C:\\clean-hours\\outputs\\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: a050ac8d-a20c-5111-8862-20dc181e2e75

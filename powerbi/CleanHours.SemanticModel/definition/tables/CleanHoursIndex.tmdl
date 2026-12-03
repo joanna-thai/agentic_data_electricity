@@ -1,0 +1,115 @@
+/// The published index: state x season x local hour, index FY.
+table CleanHoursIndex
+	lineageTag: 459978a4-9e44-56f9-84f6-8bd70ae04ca8
+
+	column fy
+		dataType: int64
+		lineageTag: 74c1c1ee-d120-59bb-915f-d10280c8d6d7
+		summarizeBy: none
+		sourceColumn: fy
+
+	column region_id
+		dataType: string
+		lineageTag: 8695f14b-df56-5c87-be6c-58a3a49ee893
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column state
+		dataType: string
+		lineageTag: f08ee711-8fa8-5673-9361-586c80a68522
+		summarizeBy: none
+		sourceColumn: state
+
+	column season
+		dataType: string
+		lineageTag: 05ab836d-553e-5280-952d-896bf275aad9
+		summarizeBy: none
+		sourceColumn: season
+
+	column local_hour
+		dataType: int64
+		lineageTag: ec9ca07c-4ef2-5928-b4f3-43a58f67f268
+		summarizeBy: none
+		sourceColumn: local_hour
+
+	column n_intervals
+		dataType: int64
+		lineageTag: b0c0e5d7-b57e-57ef-b3f7-957e4f830c8e
+		summarizeBy: sum
+		sourceColumn: n_intervals
+
+	column avg_price_per_mwh
+		dataType: double
+		lineageTag: 2e2bbbff-7ed4-509d-bf56-265dcf2f4522
+		summarizeBy: sum
+		sourceColumn: avg_price_per_mwh
+
+	column median_price_per_mwh
+		dataType: double
+		lineageTag: 1b3f6c01-6825-5ff5-b591-c1ededea4f5d
+		summarizeBy: sum
+		sourceColumn: median_price_per_mwh
+
+	column share_negative_price
+		dataType: double
+		lineageTag: 395dea68-f672-5300-ac34-d4406063f04a
+		summarizeBy: sum
+		sourceColumn: share_negative_price
+
+	column carbon_intensity_kg_per_mwh
+		dataType: double
+		lineageTag: 07ceb0fa-e5df-5aea-a44a-2ae9a462b980
+		summarizeBy: sum
+		sourceColumn: carbon_intensity_kg_per_mwh
+
+	column renewable_share
+		dataType: double
+		lineageTag: 492aa82a-ee26-51bd-bb62-83ecdc63edaa
+		summarizeBy: sum
+		sourceColumn: renewable_share
+
+	column price_rank
+		dataType: int64
+		lineageTag: 5214163c-2d23-575b-902a-4064de445063
+		summarizeBy: none
+		sourceColumn: price_rank
+
+	column carbon_rank
+		dataType: int64
+		lineageTag: d98b45dc-d8a1-58f9-8a6e-25c5f0f0d44f
+		summarizeBy: none
+		sourceColumn: carbon_rank
+
+	column price_pct
+		dataType: double
+		lineageTag: 6c6c1ed2-0897-50e9-aaa2-ec2d46ffe1e8
+		summarizeBy: sum
+		sourceColumn: price_pct
+
+	column carbon_pct
+		dataType: double
+		lineageTag: 83d284ba-86b4-5bfc-b368-4cd2b9c882b0
+		summarizeBy: sum
+		sourceColumn: carbon_pct
+
+	column clean_hours_score
+		dataType: double
+		lineageTag: 244a5945-fa75-5b69-a168-0aea48c86d88
+		summarizeBy: sum
+		sourceColumn: clean_hours_score
+
+	column is_clean_hour
+		dataType: boolean
+		lineageTag: 35e735b4-c7c2-5af6-957a-7c0ae01c8882
+		summarizeBy: none
+		sourceColumn: is_clean_hour
+
+	partition CleanHoursIndex = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "clean_hours_index.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"fy", Int64.Type}, {"region_id", type text}, {"state", type text}, {"season", type text}, {"local_hour", Int64.Type}, {"n_intervals", Int64.Type}, {"avg_price_per_mwh", type number}, {"median_price_per_mwh", type number}, {"share_negative_price", type number}, {"carbon_intensity_kg_per_mwh", type number}, {"renewable_share", type number}, {"price_rank", Int64.Type}, {"carbon_rank", Int64.Type}, {"price_pct", type number}, {"carbon_pct", type number}, {"clean_hours_score", type number}, {"is_clean_hour", type logical}}, "en-US")
+				in
+				    Typed

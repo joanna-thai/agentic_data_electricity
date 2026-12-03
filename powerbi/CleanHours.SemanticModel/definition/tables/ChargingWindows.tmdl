@@ -1,0 +1,79 @@
+/// Best 3-hour charging windows by state and season.
+table ChargingWindows
+	lineageTag: b0eb226b-5b91-5ab1-9825-bc28b462ba6e
+
+	column fy
+		dataType: int64
+		lineageTag: ad4c1fce-09e1-540b-91d4-6ef01760c6f3
+		summarizeBy: none
+		sourceColumn: fy
+
+	column region_id
+		dataType: string
+		lineageTag: 5e895a54-fc5e-5a60-9b27-156060c240e5
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column state
+		dataType: string
+		lineageTag: 20a355af-9eeb-5f5c-a2e4-9f38958b96d4
+		summarizeBy: none
+		sourceColumn: state
+
+	column season
+		dataType: string
+		lineageTag: 356af215-4686-5a31-82df-a7ed4a88759c
+		summarizeBy: none
+		sourceColumn: season
+
+	column objective
+		dataType: string
+		lineageTag: f07f37df-6883-5fe4-a6f5-672414fd4d84
+		summarizeBy: none
+		sourceColumn: objective
+
+	column start_hour
+		dataType: int64
+		lineageTag: aaecad8d-21cf-5c4e-8841-cb8e11e67544
+		summarizeBy: none
+		sourceColumn: start_hour
+
+	column end_hour
+		dataType: int64
+		lineageTag: d2396d32-374b-598c-b261-5ff898f0863b
+		summarizeBy: none
+		sourceColumn: end_hour
+
+	column window_label
+		dataType: string
+		lineageTag: 090fd777-b969-5265-b0bd-46ce317a2ff1
+		summarizeBy: none
+		sourceColumn: window_label
+
+	column avg_price_per_mwh
+		dataType: double
+		lineageTag: dd16b7b1-ef4a-5558-b6d4-dd320cd554c2
+		summarizeBy: sum
+		sourceColumn: avg_price_per_mwh
+
+	column carbon_intensity_kg_per_mwh
+		dataType: double
+		lineageTag: 4a434d7d-b9bf-58d6-a0d8-a998501b1de2
+		summarizeBy: sum
+		sourceColumn: carbon_intensity_kg_per_mwh
+
+	column clean_hours_score
+		dataType: double
+		lineageTag: 1fc14df8-e747-556c-959c-aa2b69553234
+		summarizeBy: sum
+		sourceColumn: clean_hours_score
+
+	partition ChargingWindows = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "charging_windows.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"fy", Int64.Type}, {"region_id", type text}, {"state", type text}, {"season", type text}, {"objective", type text}, {"start_hour", Int64.Type}, {"end_hour", Int64.Type}, {"window_label", type text}, {"avg_price_per_mwh", type number}, {"carbon_intensity_kg_per_mwh", type number}, {"clean_hours_score", type number}}, "en-US")
+				in
+				    Typed

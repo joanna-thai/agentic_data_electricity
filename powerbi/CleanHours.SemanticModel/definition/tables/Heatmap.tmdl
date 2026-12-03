@@ -1,0 +1,79 @@
+/// Price and carbon by state, FY, month and local hour.
+table Heatmap
+	lineageTag: 1327901a-d47b-5cff-90b2-e367c096b31c
+
+	column region_id
+		dataType: string
+		lineageTag: 2b21553a-55c5-53e9-a178-81d429b94e84
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column state
+		dataType: string
+		lineageTag: f9c59230-dc44-58a8-a5cc-ebcda703cfd7
+		summarizeBy: none
+		sourceColumn: state
+
+	column fy
+		dataType: int64
+		lineageTag: 085d7278-f5dc-5a86-9dd6-57562356df97
+		summarizeBy: none
+		sourceColumn: fy
+
+	column local_month
+		dataType: int64
+		lineageTag: d60b6d61-8651-5641-a193-933b2d0b0c26
+		summarizeBy: none
+		sourceColumn: local_month
+
+	column local_hour
+		dataType: int64
+		lineageTag: c428862f-abb5-559d-8c0a-ad7c29bd4f30
+		summarizeBy: none
+		sourceColumn: local_hour
+
+	column n_intervals
+		dataType: int64
+		lineageTag: 76487458-d91f-59c1-bb69-8728212e60d0
+		summarizeBy: sum
+		sourceColumn: n_intervals
+
+	column avg_price_per_mwh
+		dataType: double
+		lineageTag: ebc81aee-8291-5e16-8989-4172ead7a2d1
+		summarizeBy: sum
+		sourceColumn: avg_price_per_mwh
+
+	column median_price_per_mwh
+		dataType: double
+		lineageTag: 780e5591-2389-5137-9f5e-e3d26dccefa7
+		summarizeBy: sum
+		sourceColumn: median_price_per_mwh
+
+	column share_negative_price
+		dataType: double
+		lineageTag: 8c8901cf-c2b7-5371-bfb2-dfe80082193f
+		summarizeBy: sum
+		sourceColumn: share_negative_price
+
+	column carbon_intensity_kg_per_mwh
+		dataType: double
+		lineageTag: 31c4d97f-42a0-5a7d-9dbf-859ac2ecf462
+		summarizeBy: sum
+		sourceColumn: carbon_intensity_kg_per_mwh
+
+	column renewable_share
+		dataType: double
+		lineageTag: 503838ec-720f-508c-a231-e4f5a47161d5
+		summarizeBy: sum
+		sourceColumn: renewable_share
+
+	partition Heatmap = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "clean_hours_heatmap.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"region_id", type text}, {"state", type text}, {"fy", Int64.Type}, {"local_month", Int64.Type}, {"local_hour", Int64.Type}, {"n_intervals", Int64.Type}, {"avg_price_per_mwh", type number}, {"median_price_per_mwh", type number}, {"share_negative_price", type number}, {"carbon_intensity_kg_per_mwh", type number}, {"renewable_share", type number}}, "en-US")
+				in
+				    Typed

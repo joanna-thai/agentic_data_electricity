@@ -1,0 +1,6 @@
+region_id,state,state_name,timezone
+NSW1,NSW,New South Wales,Australia/Sydney
+QLD1,QLD,Queensland,Australia/Brisbane
+VIC1,VIC,Victoria,Australia/Melbourne
+SA1,SA,South Australia,Australia/Adelaide
+TAS1,TAS,Tasmania,Australia/Hobart

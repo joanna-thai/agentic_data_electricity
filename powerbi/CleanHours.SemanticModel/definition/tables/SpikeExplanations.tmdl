@@ -1,0 +1,91 @@
+/// Top 50 price events with classified cause.
+table SpikeExplanations
+	lineageTag: a2797fda-663d-545e-b12a-51f0067068bf
+
+	column event_id
+		dataType: string
+		lineageTag: 51a83446-8bd6-5cc9-9460-ef01138ade4b
+		summarizeBy: none
+		sourceColumn: event_id
+
+	column region
+		dataType: string
+		lineageTag: cf02e360-9cd8-52a7-b0e6-79b01f055b6e
+		summarizeBy: none
+		sourceColumn: region
+
+	column start_nem
+		dataType: string
+		lineageTag: 9608f4a4-51d0-59ca-b8fa-ad7ec53707ce
+		summarizeBy: none
+		sourceColumn: start_nem
+
+	column end_nem
+		dataType: string
+		lineageTag: efe53bb2-68d2-540e-925d-404ac76fe68d
+		summarizeBy: none
+		sourceColumn: end_nem
+
+	column peak_price_per_mwh
+		dataType: double
+		lineageTag: 408ea0bd-a1c5-5675-8c45-4571b4099cfa
+		summarizeBy: sum
+		sourceColumn: peak_price_per_mwh
+
+	column cause
+		dataType: string
+		lineageTag: 4d6c929f-4286-53c6-a860-6725f5435bc9
+		summarizeBy: none
+		sourceColumn: cause
+
+	column secondary_causes
+		dataType: string
+		lineageTag: fcc30bb3-6521-57cd-b847-83e5cbb6c982
+		summarizeBy: none
+		sourceColumn: secondary_causes
+
+	column confidence
+		dataType: string
+		lineageTag: 20f10c96-3eb1-5047-9f99-7564221f15b8
+		summarizeBy: none
+		sourceColumn: confidence
+
+	column explanation
+		dataType: string
+		lineageTag: 53c66ac1-5a02-5be1-9bfa-6834f113af01
+		summarizeBy: none
+		sourceColumn: explanation
+
+	column cited_notice_ids
+		dataType: string
+		lineageTag: b453a74c-5f79-5612-aa65-eb9de2a4cf73
+		summarizeBy: none
+		sourceColumn: cited_notice_ids
+
+	column notices_source
+		dataType: string
+		lineageTag: 60be02b4-b953-53dc-899f-224c4b13cacd
+		summarizeBy: none
+		sourceColumn: notices_source
+
+	column classifier
+		dataType: string
+		lineageTag: 347d3eee-2e74-5280-a420-53a0c45d3c4c
+		summarizeBy: none
+		sourceColumn: classifier
+
+	column rules_cause
+		dataType: string
+		lineageTag: a83688d4-148b-5b71-b228-e4b7f5199daa
+		summarizeBy: none
+		sourceColumn: rules_cause
+
+	partition SpikeExplanations = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "spike_explanations.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"event_id", type text}, {"region", type text}, {"start_nem", type text}, {"end_nem", type text}, {"peak_price_per_mwh", type number}, {"cause", type text}, {"secondary_causes", type text}, {"confidence", type text}, {"explanation", type text}, {"cited_notice_ids", type text}, {"notices_source", type text}, {"classifier", type text}, {"rules_cause", type text}}, "en-US")
+				in
+				    Typed

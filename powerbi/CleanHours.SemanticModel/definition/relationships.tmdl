@@ -1,0 +1,35 @@
+relationship 239d617b-2049-531f-959e-e9830fed7891
+	fromColumn: RegionDaily.region_id
+	toColumn: Region.region_id
+
+relationship f8afafa8-d09b-562a-82f8-66a0ee5f9eda
+	fromColumn: Heatmap.region_id
+	toColumn: Region.region_id
+
+relationship fe7cc79e-a12c-5773-a011-fd5a78f1255e
+	fromColumn: CleanHoursIndex.region_id
+	toColumn: Region.region_id
+
+relationship f583b2d4-c40d-5348-9ec2-9da051a4253f
+	fromColumn: ChargingWindows.region_id
+	toColumn: Region.region_id
+
+relationship fa4e598f-da2a-5f7c-9a4a-595723ff4ebd
+	fromColumn: BatteryBacktest.region_id
+	toColumn: Region.region_id
+
+relationship 79526554-2def-50aa-a62d-e57ccb317186
+	fromColumn: EvBacktest.region_id
+	toColumn: Region.region_id
+
+relationship 18b6b48b-57e3-57df-b633-ccc96b39691a
+	fromColumn: FuelMix.region_id
+	toColumn: Region.region_id
+
+relationship 6f612efd-62b0-5f21-9267-da01feef873e
+	fromColumn: SpikeExplanations.region
+	toColumn: Region.region_id
+
+relationship 69fe96dc-a483-5685-899c-fb7a88ae9bd3
+	fromColumn: RegionDaily.local_date
+	toColumn: Date.Date

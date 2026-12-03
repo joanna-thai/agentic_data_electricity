@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --frozen
+      - name: Lint Python
+        run: |
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
+      - name: Lint SQL
+        run: uv run sqlfluff lint dbt/models
+      - name: Unit tests + dbt build on the synthetic lake
+        run: uv run pytest
+      - name: Committed outputs are present
+        run: |
+          for f in clean_hours_index charging_windows battery_backtest forecast_metrics spike_explanations; do
+            test -s outputs/$f.csv || { echo "missing outputs/$f.csv"; exit 1; }
+          done
+
+  smoke-ingest:
+    # One real month from NEMWEB, end to end, so AEMO format changes surface fast.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run bench ingest --start 2024-06 --end 2024-06
+      - run: uv run bench build

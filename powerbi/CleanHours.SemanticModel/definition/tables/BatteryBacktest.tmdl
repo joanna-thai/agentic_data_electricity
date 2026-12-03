@@ -1,0 +1,61 @@
+/// 13.5 kWh battery wholesale arbitrage by strategy, state and FY.
+table BatteryBacktest
+	lineageTag: afbb34f5-5c29-575c-985a-e3d74f8f96ff
+
+	column region_id
+		dataType: string
+		lineageTag: 335b9e73-c998-543f-b6fd-f5c85ebe3102
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column fy
+		dataType: int64
+		lineageTag: 93eed55e-2208-59db-b2a8-02430b88634b
+		summarizeBy: none
+		sourceColumn: fy
+
+	column strategy
+		dataType: string
+		lineageTag: 44d3c7fb-2e53-5757-a61c-f133b87a113d
+		summarizeBy: none
+		sourceColumn: strategy
+
+	column revenue_aud
+		dataType: double
+		lineageTag: 0ad66ef4-b454-5c61-8d6e-527820741885
+		summarizeBy: sum
+		sourceColumn: revenue_aud
+
+	column gross_arbitrage_aud
+		dataType: double
+		lineageTag: ff9308f8-0ea8-575b-8794-03a276f6ee05
+		summarizeBy: sum
+		sourceColumn: gross_arbitrage_aud
+
+	column energy_charged_kwh
+		dataType: double
+		lineageTag: aa6dadb4-2f29-5b81-976f-96905a37dcbe
+		summarizeBy: sum
+		sourceColumn: energy_charged_kwh
+
+	column energy_discharged_kwh
+		dataType: double
+		lineageTag: c738010a-d024-5ab3-b7f5-6833b72039ec
+		summarizeBy: sum
+		sourceColumn: energy_discharged_kwh
+
+	column equivalent_cycles
+		dataType: double
+		lineageTag: f99fecd7-c730-5b56-ace4-aca7a606fa52
+		summarizeBy: sum
+		sourceColumn: equivalent_cycles
+
+	partition BatteryBacktest = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "battery_backtest.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"region_id", type text}, {"fy", Int64.Type}, {"strategy", type text}, {"revenue_aud", type number}, {"gross_arbitrage_aud", type number}, {"energy_charged_kwh", type number}, {"energy_discharged_kwh", type number}, {"equivalent_cycles", type number}}, "en-US")
+				in
+				    Typed

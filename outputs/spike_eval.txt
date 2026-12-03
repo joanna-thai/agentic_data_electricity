@@ -1,0 +1,3 @@
+Labels with status 'draft': 50 events
+  pipeline             accuracy  22.0%  (classifier: rules-v1)
+  rules-v1 baseline    accuracy  22.0%  (classifier: rules-v1)

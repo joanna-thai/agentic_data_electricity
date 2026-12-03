@@ -1,0 +1,67 @@
+/// Grid-scale generation by fuel, state and FY (GWh).
+table FuelMix
+	lineageTag: 85c86718-6757-58e6-ae96-2f547e90c476
+
+	column region_id
+		dataType: string
+		lineageTag: 861aaed9-41ec-541d-82b5-fe09ba78bb90
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column fy
+		dataType: int64
+		lineageTag: 3320324d-eba5-5662-8c30-24d1d7fef433
+		summarizeBy: none
+		sourceColumn: fy
+
+	column coal_gwh
+		dataType: double
+		lineageTag: d5562c88-bde7-55ed-8d59-9e08d3577373
+		summarizeBy: sum
+		sourceColumn: coal_gwh
+
+	column gas_gwh
+		dataType: double
+		lineageTag: 60388577-7833-514e-9f3d-d36ff3a36d3d
+		summarizeBy: sum
+		sourceColumn: gas_gwh
+
+	column hydro_gwh
+		dataType: double
+		lineageTag: 58ea3b06-46de-520f-a465-5def4e1f61fb
+		summarizeBy: sum
+		sourceColumn: hydro_gwh
+
+	column wind_gwh
+		dataType: double
+		lineageTag: 85abe8b7-5b2d-5839-b427-3b0722d6d72b
+		summarizeBy: sum
+		sourceColumn: wind_gwh
+
+	column solar_gwh
+		dataType: double
+		lineageTag: d664480a-db93-53ce-a36b-32c0031feeb9
+		summarizeBy: sum
+		sourceColumn: solar_gwh
+
+	column battery_gwh
+		dataType: double
+		lineageTag: 9cda1942-ff56-5f44-b84e-7bc4c7a66b91
+		summarizeBy: sum
+		sourceColumn: battery_gwh
+
+	column total_gwh
+		dataType: double
+		lineageTag: e62ad74c-ea68-5f49-aebf-98b3331d3b00
+		summarizeBy: sum
+		sourceColumn: total_gwh
+
+	partition FuelMix = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "fuel_mix_fy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"region_id", type text}, {"fy", Int64.Type}, {"coal_gwh", type number}, {"gas_gwh", type number}, {"hydro_gwh", type number}, {"wind_gwh", type number}, {"solar_gwh", type number}, {"battery_gwh", type number}, {"total_gwh", type number}}, "en-US")
+				in
+				    Typed

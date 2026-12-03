@@ -1,0 +1,65 @@
+# Clean Hours project configuration. Every number the pipeline uses lives here.
+
+# Analysis window, inclusive, as YYYY-MM. Four Australian financial years (FY23 to FY26).
+# All of it is after 5-minute settlement started (1 Oct 2021).
+window:
+  start: "2022-07"
+  end: "2026-06"
+
+# Market notices left the MMSDM monthly archive after July 2024, so the spike explainer
+# only looks at events in this sub-window. See docs/gotchas.md.
+notices_window:
+  start: "2022-07"
+  end: "2024-06"
+
+regions: [NSW1, QLD1, VIC1, SA1, TAS1]
+
+# Household time zones. The market runs on AEST (UTC+10) all year; households do not.
+region_timezones:
+  NSW1: Australia/Sydney
+  QLD1: Australia/Brisbane
+  VIC1: Australia/Melbourne
+  SA1: Australia/Adelaide
+  TAS1: Australia/Hobart
+
+nemweb:
+  base_url: "https://nemweb.com.au"
+  mmsdm_path: "/Data_Archive/Wholesale_Electricity/MMSDM"
+  user_agent: "clean-hours/0.1 (open-source analytics project)"
+
+# Tables pulled from each monthly MMSDM archive.
+tables:
+  facts: [DISPATCHPRICE, DISPATCHREGIONSUM, DISPATCH_UNIT_SCADA]
+  registration: [GENUNITS, DUALLOC, DUDETAILSUMMARY, MARKET_PRICE_THRESHOLDS]
+  notices: [MARKETNOTICEDATA]
+
+battery:
+  capacity_kwh: 13.5          # one Tesla Powerwall 2-class battery
+  power_kw: 5.0               # continuous charge / discharge limit
+  round_trip_efficiency: 0.90
+  min_soc_frac: 0.0
+  max_cycles_per_day: 1.0     # warranty-friendly throughput cap
+  degradation_cost_per_mwh: 0.0   # $/MWh discharged; sensitivity sweeps vary this
+
+ev:
+  daily_kwh: 10.0             # ~60 km/day at 0.17 kWh/km
+  charger_kw: 7.0
+  plug_in_hour: 18            # local hour the car gets plugged in
+  depart_hour: 7              # local hour it must be full
+
+spikes:
+  threshold_per_mwh: 1000     # an interval at or above this price can start an event
+  merge_gap_minutes: 30       # events closer than this in one region are merged
+  excess_floor_per_mwh: 300   # severity = sum of (price - 300) over the event
+  top_n: 50
+  notice_lookback_hours: 6
+  notice_lookahead_hours: 2
+
+llm:
+  model: claude-haiku-5-5
+  effort: low
+  max_tokens: 4000
+
+forecast:
+  test_start: "2025-07"        # FY26 is the out-of-sample test year
+  test_end: "2026-06"

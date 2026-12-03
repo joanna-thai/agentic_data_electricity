@@ -1,0 +1,80 @@
+/// Daily price, carbon and renewables by state (local dates).
+table RegionDaily
+	lineageTag: 37e23d7a-7f79-5c09-bba2-4cbc68becf40
+
+	column region_id
+		dataType: string
+		lineageTag: ed0d0a75-0dc7-587a-a01c-42a0a66c808a
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column local_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fbd5b173-5e97-5b10-983e-747e2dce4f07
+		summarizeBy: none
+		sourceColumn: local_date
+
+	column fy
+		dataType: int64
+		lineageTag: b8119ee6-a2bc-5133-86f1-2b760b63c5ca
+		summarizeBy: none
+		sourceColumn: fy
+
+	column season
+		dataType: string
+		lineageTag: ec7c7de8-8037-54f7-be80-06de197579cc
+		summarizeBy: none
+		sourceColumn: season
+
+	column avg_price_per_mwh
+		dataType: double
+		lineageTag: a1813912-4609-5c85-9e2a-24939d2acbf2
+		summarizeBy: sum
+		sourceColumn: avg_price_per_mwh
+
+	column max_price_per_mwh
+		dataType: double
+		lineageTag: 901f2300-19d2-555b-a98d-00fd460929b1
+		summarizeBy: sum
+		sourceColumn: max_price_per_mwh
+
+	column share_negative_price
+		dataType: double
+		lineageTag: a261372f-ef55-521f-ab76-00fb08d5abfa
+		summarizeBy: sum
+		sourceColumn: share_negative_price
+
+	column carbon_intensity_kg_per_mwh
+		dataType: double
+		lineageTag: 1b58ac2f-5708-5f97-af79-eaf563005ca3
+		summarizeBy: sum
+		sourceColumn: carbon_intensity_kg_per_mwh
+
+	column renewable_share
+		dataType: double
+		lineageTag: 33986f13-0a8f-5a14-b9d5-c774ad7ba496
+		summarizeBy: sum
+		sourceColumn: renewable_share
+
+	column avg_demand_mw
+		dataType: double
+		lineageTag: f27a0f8d-dd28-57d2-bac6-4524e99cb9f4
+		summarizeBy: sum
+		sourceColumn: avg_demand_mw
+
+	column generation_gwh
+		dataType: double
+		lineageTag: 374854b1-9049-5835-a3ce-4e8b80d1a413
+		summarizeBy: sum
+		sourceColumn: generation_gwh
+
+	partition RegionDaily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputsFolder & "region_daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"region_id", type text}, {"local_date", type date}, {"fy", Int64.Type}, {"season", type text}, {"avg_price_per_mwh", type number}, {"max_price_per_mwh", type number}, {"share_negative_price", type number}, {"carbon_intensity_kg_per_mwh", type number}, {"renewable_share", type number}, {"avg_demand_mw", type number}, {"generation_gwh", type number}}, "en-US")
+				in
+				    Typed

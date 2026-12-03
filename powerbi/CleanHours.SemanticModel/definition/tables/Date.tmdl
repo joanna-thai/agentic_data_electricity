@@ -1,0 +1,28 @@
+/// Calendar on local dates, Australian financial year (FY ends 30 June).
+table Date
+	lineageTag: 9ed99e1f-18a8-523f-a594-8fbb45890690
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 325a3e33-430c-5b5f-a893-3985c14cc568
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column FY
+		dataType: int64
+		lineageTag: 05a4d628-7149-5a93-a0ff-f038b67705dd
+		summarizeBy: none
+		sourceColumn: [FY]
+
+	column Month
+		dataType: int64
+		lineageTag: 6fa22d26-c8f2-5ea3-b324-1fb013ff22d6
+		summarizeBy: none
+		sourceColumn: [Month]
+
+	partition Date = calculated
+		mode: import
+		source = ADDCOLUMNS ( CALENDAR ( MIN ( RegionDaily[local_date] ), MAX ( RegionDaily[local_date] ) ), "FY", YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ), "Month", MONTH ( [Date] ) )
