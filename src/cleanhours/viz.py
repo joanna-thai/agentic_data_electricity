@@ -18,11 +18,15 @@ from .config import paths
 
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
+# Price colours are clipped to [PRICE_MIN, PRICE_MAX] with white at $0. Plotly ignores zmid
+# once zmin/zmax are set, so the neutral point is placed in the scale itself.
+PRICE_MIN, PRICE_MAX = -150, 250
+_P0 = -PRICE_MIN / (PRICE_MAX - PRICE_MIN)
 PRICE_SCALE = [
     [0.0, "#1b64be"],
-    [0.25, "#84b9f3"],
-    [0.5, "#efefef"],
-    [0.75, "#f18a59"],
+    [_P0 / 2, "#84b9f3"],
+    [_P0, "#efefef"],
+    [(_P0 + 1) / 2, "#f18a59"],
     [1.0, "#b8322f"],
 ]
 CARBON_SCALE = [[0.0, "#fff1e8"], [0.35, "#f9b88f"], [0.7, "#e76624"], [1.0, "#7a2e0b"]]
@@ -143,9 +147,8 @@ def clean_hours_page(out: Path) -> Path:
                 x=list(price.columns),
                 y=[MONTHS[m - 1] for m in price.index],
                 colorscale=PRICE_SCALE,
-                zmid=0,
-                zmin=-150,
-                zmax=250,
+                zmin=PRICE_MIN,
+                zmax=PRICE_MAX,
                 xgap=1,
                 ygap=1,
                 colorbar={"x": 0.44, "len": 0.9, "title": {"text": "$/MWh", "side": "top"}},
@@ -501,6 +504,60 @@ Four financial years (FY{fy - 3}-FY{fy}) of 5-minute AEMO data for NSW, QLD, VIC
     p = out / "index.html"
     p.write_text(_page("Clean Hours", body))
     return p
+
+
+def readme_heatmap_png(out: Path, region: str = "NSW1") -> Path:
+    """Static one-state heatmap (price beside carbon) for the README.
+
+    GitHub can't render the Plotly HTML, so this writes a PNG with the same scales as
+    clean_hours_page. Needs kaleido and a local Chrome, so it is not part of render_all.
+    """
+    hm = pd.read_csv(paths().outputs / "clean_hours_heatmap.csv")
+    fy = int(hm["fy"].max())
+    d = hm[(hm["fy"] == fy) & (hm["region_id"] == region)]
+    months = [MONTHS[m - 1] for m in sorted(d["local_month"].unique())]
+    fig = make_subplots(
+        rows=1,
+        cols=2,
+        horizontal_spacing=0.13,
+        subplot_titles=("Average price ($/MWh)", "Carbon intensity (kg CO₂e/MWh)"),
+    )
+    for col, (value, scale, bar_x, unit) in enumerate(
+        [
+            ("avg_price_per_mwh", PRICE_SCALE, 0.435, "$/MWh"),
+            ("carbon_intensity_kg_per_mwh", CARBON_SCALE, 1.0, "kg/MWh"),
+        ],
+        start=1,
+    ):
+        piv = d.pivot(index="local_month", columns="local_hour", values=value)
+        extra = {"zmin": PRICE_MIN, "zmax": PRICE_MAX} if col == 1 else {}
+        fig.add_trace(
+            go.Heatmap(
+                z=piv.values,
+                x=list(piv.columns),
+                y=months,
+                colorscale=scale,
+                xgap=1,
+                ygap=1,
+                colorbar={"x": bar_x, "len": 0.85, "thickness": 12, "title": {"text": unit}},
+                **extra,
+            ),
+            row=1,
+            col=col,
+        )
+    _style(
+        fig,
+        f"{STATES[region]}: midday is the cheapest and the cleanest time to use power",
+        f"FY{fy} (Jul {fy - 1} to Jun {fy}), AEMO 5-minute data, hour of day on the local clock. "
+        f"Price colours capped at {PRICE_MIN} to {PRICE_MAX} $/MWh; white is zero, blue negative.",
+        height=430,
+    )
+    fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
+    fig.update_xaxes(title_text="Local hour (start of hour)", dtick=3)
+    fig.update_layout(width=1000, margin={"l": 50, "r": 20, "t": 100, "b": 50})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.write_image(out, scale=2)
+    return out
 
 
 def render_all() -> list[Path]:

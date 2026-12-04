@@ -12,6 +12,13 @@ Four Australian financial years (FY2023-FY2026, 1 Jul 2022 to 30 Jun 2026), all 
 regions (NSW, QLD, VIC, SA, TAS), pulled straight from AEMO's public NEMWEB archive. No API
 keys are needed to rebuild any of it.
 
+![NSW heatmap of average wholesale price and carbon intensity by hour and month, FY2026: midday is both the cheapest and the cleanest time](docs/img/clean_hours_nsw.png)
+
+*NSW, FY2026: the solar middle of the day is both the cheapest and the cleanest time to use
+power. The 5-9 pm peak is the dearest, and overnight, when coal carries the load, is the
+dirtiest. All five states, interactively:
+`reports/clean_hours.html`.*
+
 ## Headline results
 
 <!-- RESULTS:START -->
