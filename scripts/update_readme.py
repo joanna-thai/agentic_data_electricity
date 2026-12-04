@@ -99,8 +99,8 @@ def block() -> str:
     up = ", ".join(f"{s} +{v:,.0f}" for s, v in dkg.sort_values(ascending=False).items() if v >= 1)
     down = ", ".join(f"{s} {v:,.0f}" for s, v in dkg.sort_values().items() if v <= -1)
     lines.append(
-        f"**EV, 10 kWh a day:** charging in the cheapest overnight slots instead of on plug-in at "
-        f"6 pm saves ${saving:,.0f} a year at wholesale prices on average across states (FY{fy}). "
+        f"**EV, 10 kWh a day:** charging in the cheapest overnight slots (picked with hindsight, "
+        f"so an upper bound) instead of on plug-in at 6 pm saves ${saving:,.0f} a year at wholesale prices on average across states (FY{fy}). "
         f"Cheapest is not cleanest: kg CO2e a year changes by {up}"
         + (f"; {down}" if down else "")
         + ". `outputs/ev_backtest.csv` also has the cleanest-slot strategy.\n"

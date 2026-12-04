@@ -42,7 +42,7 @@ Each cell: window, average $/MWh, kg CO2e/MWh. Full table: `outputs/charging_win
 
 5 kW, 90% round trip, at most one cycle a day. Not a retail bill saving (see below).
 
-**EV, 10 kWh a day:** charging in the cheapest overnight slots instead of on plug-in at 6 pm saves $249 a year at wholesale prices on average across states (FY2026). Cheapest is not cleanest: kg CO2e a year changes by NSW +203, VIC +178, QLD +136; SA -219. `outputs/ev_backtest.csv` also has the cleanest-slot strategy.
+**EV, 10 kWh a day:** charging in the cheapest overnight slots (picked with hindsight, so an upper bound) instead of on plug-in at 6 pm saves $249 a year at wholesale prices on average across states (FY2026). Cheapest is not cleanest: kg CO2e a year changes by NSW +203, VIC +178, QLD +136; SA -219. `outputs/ev_backtest.csv` also has the cleanest-slot strategy.
 
 **Next-day price forecast, FY2026 out of sample:** MAE $34.18/MWh vs $44.80 for "same hour yesterday", **23.7% better** (26.0% on hours under $300).
 
